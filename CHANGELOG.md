@@ -2,15 +2,24 @@
 
 All notable changes to **TTU CONNECT** will be documented in this file.
 
+## [0.2.0] — Stage 2: Academic Social Network & Q&A Community
+### Added
+- **Isolated Test Configuration:** Added `backend/config/settings/test.py` and updated `backend/pytest.ini` so automated test runs stay isolated from remote Neon PostgreSQL.
+- **Shared Image Validation:** Extracted `validate_uploaded_image` in `backend/apps/accounts/validators.py` for profiles, post attachments, and question screenshots.
+- **Social Network (`apps.social`):**
+  - Models: `Follow`, `Hashtag`, `Post`, `PostAttachment`, `PostLike`, `Bookmark` with unique and check constraints preventing duplicate likes, bookmarks, reposts, or self-follows.
+  - Services & Views: `Latest` / `Following` / `Trending` feeds, `#hashtag` extraction, `@mention` notifications, atomic like/repost/bookmark toggles, quote reposts, threaded replies, search, trending hashtags, and suggested scholars.
+- **Academic Q&A Knowledge Base (`apps.discussions`):**
+  - Models: `Question`, `QuestionAttachment`, `Answer`, `AnswerUpvote`, `AnswerComment`.
+  - Privacy-safe anonymous posting (`is_anonymous=True` strips author identity across public serializers and notifications, with audited `MODERATOR`/`ADMIN` lookup for abuse handling).
+  - Upvoting, answer comments, and author-only answer acceptance.
+- **Notifications (`apps.notifications`):** Added `LIKE`, `REPLY`, `REPOST`, `MENTION`, `FOLLOW`, `ANSWER`, and `ANSWER_ACCEPTED` event types with actor/target routing.
+- **Frontend Three-Column Experience (`frontend/`):**
+  - Upgraded `AppShell` to an X-inspired 3-column desktop layout (Left Navigation, Central Feed/Workspace, Right Search/Trending/Suggestions) plus mobile bottom navigation.
+  - Added `PostComposer`, `PostCard`, `FeedPage`, `PostDetailPage`, `ExplorePage`, `BookmarksPage`, `NotificationsPage`, `PublicProfilePage`, `QAForumPage`, and `QuestionDetailPage`.
+- **Tests:** Added `backend/tests/test_stage2_social_and_qa.py`.
+
 ## [0.1.0] — Stage 1: Foundation, Authentication & Platform Identity
 ### Added
-- **Repository & Documentation:** Initialized Git repository, `.gitignore`, `.env.example`, and documentation suite (`README.md`, `PROJECT_REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `DEVELOPMENT_ROADMAP.md`, `SECURITY.md`).
-- **Official Brand Identity:** Embedded Taita Taveta University crest (`frontend/src/assets/ttu-logo.png`, `frontend/public/ttu-logo.png`) and Tailwind brand tokens (`#00AB32`, `#00AEEB`, `#9C7C05`, `#F6F9F7`, `#18231D`, `#68756D`).
-- **Backend Architecture (`backend/`):**
-  - `accounts`: Multi-university `University` model, custom UUID-based `User` model, `EmailVerificationToken` & `PasswordResetToken` (SHA-256 hashed), Argon2 password hashing, JWT + `HttpOnly` refresh cookie rotation & blacklisting, and strict domain validation (`@students.ttu.ac.ke` & `@ttu.ac.ke`).
-  - `academics`: `School`, `Department`, `Course` catalog with `seed_ttu` management command.
-  - `profiles`: `Profile` model with Pillow-verified avatar uploads, academic year/semester, department/course integrity validation, and privacy-isolated public profiles.
-  - `notifications`: Persistent `Notification` infrastructure with read/unread endpoints.
-  - `administration`: `LecturerVerificationRequest` workflow, append-only `AuditLog`, Admin stats, user/role management, and academic catalog CRUD APIs.
-- **Frontend (`frontend/`):** React + TypeScript + Tailwind SPA with Landing, Register, Email Verification, Login, Forgot/Reset Password, Dashboard, Profile, Lecturer Portal, and Admin Console.
-- **Automated Tests:** Stage 1 pytest suite verifying domain checks, anti-mass-assignment, verification, JWT cookie rotation, password reset, avatar validation, privacy, lecturer approval, and admin RBAC.
+- Initialized repository, documentation suite, `.env.example`, and official TTU logo assets.
+- Implemented `accounts`, `academics`, `profiles`, `notifications`, and `administration` backend apps and Stage 1 frontend pages.
