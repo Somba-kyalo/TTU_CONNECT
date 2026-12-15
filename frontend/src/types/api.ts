@@ -106,11 +106,44 @@ export interface ProfileDetail {
   updated_at: string;
 }
 
+export interface PublicProfile {
+  username: string;
+  role: UserRole;
+  university_name: string;
+  university_code: string;
+  full_name: string;
+  avatar_url: string | null;
+  bio: string;
+  department_name: string | null;
+  school_name: string | null;
+  course_name: string | null;
+  academic_year: number | null;
+  semester: number | null;
+  academic_title: string;
+  office_location: string;
+  is_lecturer_verified: boolean;
+}
+
 export interface NotificationItem {
   id: string;
-  notification_type: "SYSTEM" | "VERIFICATION" | "ROLE_CHANGE" | "SECURITY";
+  notification_type:
+    | "SYSTEM"
+    | "VERIFICATION"
+    | "ROLE_CHANGE"
+    | "SECURITY"
+    | "LIKE"
+    | "REPLY"
+    | "REPOST"
+    | "MENTION"
+    | "FOLLOW"
+    | "ANSWER"
+    | "ANSWER_ACCEPTED";
   title: string;
   message: string;
+  actor_username: string | null;
+  actor_full_name: string | null;
+  target_type: string;
+  target_id: string;
   is_read: boolean;
   created_at: string;
 }
@@ -180,4 +213,148 @@ export interface PaginatedResponse<T> {
   next: string | null;
   previous: string | null;
   results: T[];
+}
+
+// ============================================================================
+// Stage 2: Social Feed & Academic Q&A Types
+// ============================================================================
+
+export interface AuthorBrief {
+  id: string | null;
+  username: string | null;
+  full_name: string;
+  avatar_url: string | null;
+  role: UserRole | null;
+  is_lecturer_verified: boolean;
+  department_name: string | null;
+  is_anonymous?: boolean;
+}
+
+export type PostType = "TEXT" | "CODE" | "QUESTION_SHARE" | "ANNOUNCEMENT";
+
+export interface PostAttachment {
+  id: string;
+  image_url: string;
+  caption: string;
+}
+
+export interface EmbeddedPost {
+  id: string;
+  author: AuthorBrief;
+  post_type: PostType;
+  content: string;
+  code_snippet: string;
+  code_language: string;
+  link_url: string;
+  attachments: PostAttachment[];
+  hashtags: string[];
+  likes_count: number;
+  replies_count: number;
+  reposts_count: number;
+  bookmarks_count: number;
+  created_at: string;
+}
+
+export interface PostItem {
+  id: string;
+  author: AuthorBrief;
+  post_type: PostType;
+  content: string;
+  code_snippet: string;
+  code_language: string;
+  link_url: string;
+  department: string | null;
+  department_name: string | null;
+  parent_post: string | null;
+  repost_of: EmbeddedPost | null;
+  quoted_post: EmbeddedPost | null;
+  hashtags: string[];
+  attachments: PostAttachment[];
+  likes_count: number;
+  replies_count: number;
+  reposts_count: number;
+  bookmarks_count: number;
+  is_liked: boolean;
+  is_bookmarked: boolean;
+  is_reposted: boolean;
+  is_owner: boolean;
+  created_at: string;
+}
+
+export interface HashtagItem {
+  id: string;
+  name: string;
+  usage_count: number;
+}
+
+export interface SuggestedUserItem extends AuthorBrief {
+  bio: string;
+  course_name: string | null;
+  is_following: boolean;
+  followers_count: number;
+}
+
+export type QuestionCategory =
+  | "PROGRAMMING_ERROR"
+  | "CONCEPT"
+  | "ASSIGNMENT_HELP"
+  | "NETWORKING_LAB"
+  | "EXAM_REVISION"
+  | "GENERAL";
+
+export interface QuestionAttachment {
+  id: string;
+  image_url: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  author: AuthorBrief;
+  title: string;
+  body: string;
+  code_snippet: string;
+  code_language: string;
+  error_trace: string;
+  category: QuestionCategory;
+  department: string | null;
+  department_name: string | null;
+  course: string | null;
+  course_name: string | null;
+  course_code: string | null;
+  hashtags: string[];
+  attachments: QuestionAttachment[];
+  is_anonymous: boolean;
+  accepted_answer: string | null;
+  is_resolved: boolean;
+  answers_count: number;
+  views_count: number;
+  is_owner: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AnswerCommentItem {
+  id: string;
+  answer: string;
+  author: AuthorBrief;
+  body: string;
+  is_anonymous: boolean;
+  is_owner: boolean;
+  created_at: string;
+}
+
+export interface AnswerItem {
+  id: string;
+  question: string;
+  author: AuthorBrief;
+  body: string;
+  code_snippet: string;
+  code_language: string;
+  is_anonymous: boolean;
+  upvotes_count: number;
+  is_upvoted: boolean;
+  is_accepted: boolean;
+  is_owner: boolean;
+  comments: AnswerCommentItem[];
+  created_at: string;
 }

@@ -24,7 +24,7 @@ export function LoginPage() {
       if (user.role === "ADMIN") {
         navigate("/admin");
       } else {
-        navigate("/dashboard");
+        navigate("/feed");
       }
     } catch (err) {
       if (err instanceof ApiError && err.data && err.data.code === "email_not_verified") {

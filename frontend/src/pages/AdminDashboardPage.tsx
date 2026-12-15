@@ -170,6 +170,7 @@ export function AdminDashboardPage() {
     <AppShell
       title="Administration Console"
       subtitle="Manage user roles, lecturer verifications, TTU academic catalog, and audit logs"
+      hideRightSidebar
     >
       <div className="space-y-6">
         {error && (
