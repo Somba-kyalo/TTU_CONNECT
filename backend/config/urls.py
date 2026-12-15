@@ -20,6 +20,8 @@ urlpatterns = [
     path("api/v1/profiles/", include("apps.profiles.urls")),
     path("api/v1/notifications/", include("apps.notifications.urls")),
     path("api/v1/administration/", include("apps.administration.urls")),
+    path("api/v1/social/", include("apps.social.urls")),
+    path("api/v1/discussions/", include("apps.discussions.urls")),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/v1/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
 ]

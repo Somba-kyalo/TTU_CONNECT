@@ -1,4 +1,4 @@
-"""Basic notification infrastructure for TTU CONNECT."""
+"""Notification infrastructure for TTU CONNECT (Stage 1 + Stage 2 social/Q&A events)."""
 
 import uuid
 
@@ -11,10 +11,17 @@ class NotificationType(models.TextChoices):
     VERIFICATION = "VERIFICATION", "Verification"
     ROLE_CHANGE = "ROLE_CHANGE", "Role Change"
     SECURITY = "SECURITY", "Security"
+    LIKE = "LIKE", "Post Like"
+    REPLY = "REPLY", "Post Reply"
+    REPOST = "REPOST", "Repost"
+    MENTION = "MENTION", "Mention"
+    FOLLOW = "FOLLOW", "New Follower"
+    ANSWER = "ANSWER", "Question Answer"
+    ANSWER_ACCEPTED = "ANSWER_ACCEPTED", "Accepted Answer"
 
 
 class Notification(models.Model):
-    """Persistent user notification (extended in Stages 2-4)."""
+    """Persistent user notification with optional actor and target routing."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     recipient = models.ForeignKey(
@@ -22,13 +29,22 @@ class Notification(models.Model):
         on_delete=models.CASCADE,
         related_name="notifications",
     )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="triggered_notifications",
+    )
     notification_type = models.CharField(
-        max_length=20,
+        max_length=24,
         choices=NotificationType.choices,
         default=NotificationType.SYSTEM,
     )
     title = models.CharField(max_length=160)
     message = models.TextField()
+    target_type = models.CharField(max_length=40, blank=True)
+    target_id = models.CharField(max_length=64, blank=True)
     is_read = models.BooleanField(default=False, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

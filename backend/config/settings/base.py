@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     "apps.profiles.apps.ProfilesConfig",
     "apps.notifications.apps.NotificationsConfig",
     "apps.administration.apps.AdministrationConfig",
+    "apps.social.apps.SocialConfig",
+    "apps.discussions.apps.DiscussionsConfig",
 ]
 
 MIDDLEWARE = [

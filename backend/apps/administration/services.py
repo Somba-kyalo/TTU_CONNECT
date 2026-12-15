@@ -46,10 +46,19 @@ def create_notification(
     title: str,
     message: str,
     notification_type: str = NotificationType.SYSTEM,
-) -> Notification:
+    actor=None,
+    target_type: str = "",
+    target_id: Any = "",
+) -> Notification | None:
+    # Never notify a user about their own action
+    if actor is not None and getattr(actor, "id", None) == getattr(recipient, "id", None):
+        return None
     return Notification.objects.create(
         recipient=recipient,
+        actor=actor,
         notification_type=notification_type,
         title=title,
         message=message,
+        target_type=target_type,
+        target_id=str(target_id) if target_id else "",
     )

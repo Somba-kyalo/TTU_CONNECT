@@ -1,11 +1,9 @@
 """Profile serializers with image validation and privacy isolation."""
 
-from io import BytesIO
-
 from django.conf import settings
-from PIL import Image, UnidentifiedImageError
 from rest_framework import serializers
 
+from apps.accounts.validators import validate_uploaded_image
 from apps.profiles.models import Profile
 
 
@@ -81,25 +79,11 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
         )
 
     def validate_avatar(self, value):
-        if value is None:
-            return value
-        if value.size > settings.MAX_AVATAR_SIZE_BYTES:
-            max_mb = settings.MAX_AVATAR_SIZE_BYTES // (1024 * 1024)
-            raise serializers.ValidationError(f"Profile photo must be {max_mb} MB or smaller.")
-
-        raw_bytes = value.read()
-        value.seek(0)
-        try:
-            with Image.open(BytesIO(raw_bytes)) as img:
-                img.verify()
-                img_format = (img.format or "").upper()
-        except (UnidentifiedImageError, OSError):
-            raise serializers.ValidationError("Uploaded file is not a valid image.")
-
-        if img_format not in {"JPEG", "PNG", "WEBP"}:
-            raise serializers.ValidationError("Only JPEG, PNG, and WEBP images are allowed.")
-
-        return value
+        return validate_uploaded_image(
+            value,
+            max_size_bytes=settings.MAX_AVATAR_SIZE_BYTES,
+            label="Profile photo",
+        )
 
     def validate(self, attrs):
         department = attrs.get("department", getattr(self.instance, "department", None))
