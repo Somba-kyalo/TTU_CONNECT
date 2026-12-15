@@ -1,8 +1,8 @@
-# API Documentation — TTU CONNECT (Stage 1)
+# API Documentation — TTU CONNECT
 
 Base URL: `/api/v1`
 
-> Detailed OpenAPI schema is also served dynamically in development at `/api/v1/schema/` and `/api/v1/docs/` when `drf-spectacular` is enabled.
+> OpenAPI schema is also served at `/api/v1/schema/` and `/api/v1/docs/`.
 
 ## Authentication (`/api/v1/auth/`)
 | Method | Endpoint | Access | Description |
@@ -21,9 +21,9 @@ Base URL: `/api/v1`
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/academics/universities/` | Public | List active universities and email domain hints |
-| `GET` | `/academics/schools/` | Authenticated / Public catalog | List schools |
-| `GET` | `/academics/departments/` | Authenticated / Public catalog | List departments (filterable by `school`) |
-| `GET` | `/academics/courses/` | Authenticated / Public catalog | List courses (filterable by `department`) |
+| `GET` | `/academics/schools/` | Public | List schools |
+| `GET` | `/academics/departments/` | Public | List departments (filterable by `school`) |
+| `GET` | `/academics/courses/` | Public | List courses (filterable by `department`) |
 
 ## Profiles (`/api/v1/profiles/`)
 | Method | Endpoint | Access | Description |
@@ -31,20 +31,41 @@ Base URL: `/api/v1`
 | `GET/PATCH` | `/profiles/me/` | Authenticated | View or update own profile, department, course, year, semester, avatar |
 | `GET` | `/profiles/<username>/` | Authenticated | View another user's public profile |
 
-## Lecturer Verification & Notifications
+## Social Network (`/api/v1/social/`) — Stage 2
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET/POST` | `/administration/lecturer-verifications/me/` | Authenticated (`@ttu.ac.ke`) | View or submit lecturer verification request |
+| `GET/POST` | `/social/posts/` | Verified User | Feed (`?feed=latest|following|trending`, `?hashtag=`, `?author=`, `?q=`) & create post/code/announcement/quote/reply |
+| `GET/DELETE` | `/social/posts/<id>/` | Verified User | Post detail or soft-delete (owner / Moderator / Admin) |
+| `GET` | `/social/posts/<id>/replies/` | Verified User | List replies to a post |
+| `POST` | `/social/posts/<id>/like/` | Verified User | Toggle like on a post |
+| `POST` | `/social/posts/<id>/repost/` | Verified User | Toggle repost of a post |
+| `POST` | `/social/posts/<id>/bookmark/` | Verified User | Toggle private bookmark on a post |
+| `GET` | `/social/bookmarks/` | Verified User | List user's bookmarked posts |
+| `POST` | `/social/users/<username>/follow/` | Verified User | Toggle follow on another user |
+| `GET` | `/social/trending/` | Verified User | Top trending academic hashtags |
+| `GET` | `/social/suggestions/` | Verified User | Suggested scholars & lecturers (`?q=` search) |
+
+## Academic Q&A (`/api/v1/discussions/`) — Stage 2
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET/POST` | `/discussions/questions/` | Verified User | Search/filter Q&A (`?q=`, `?category=`, `?department=`, `?course=`, `?status=resolved|unsolved`) & ask question (supports `is_anonymous` & screenshots) |
+| `GET/DELETE` | `/discussions/questions/<id>/` | Verified User | View question (increments `views_count`) or soft-delete |
+| `GET/POST` | `/discussions/questions/<id>/answers/` | Verified User | List or post answers to a question |
+| `POST` | `/discussions/questions/<id>/accept-answer/` | Question Author / Admin | Mark accepted answer (`answer_id`) and resolve question |
+| `POST` | `/discussions/answers/<id>/upvote/` | Verified User | Toggle upvote on an answer |
+| `POST` | `/discussions/answers/<id>/comments/` | Verified User | Comment on an answer |
+| `GET` | `/discussions/moderation/questions/<id>/author/` | Moderator / Admin | Audited identity reveal for anonymous abuse investigations |
+
+## Notifications & Administration
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
 | `GET` | `/notifications/` | Authenticated | List current user's notifications |
 | `POST` | `/notifications/<id>/read/` | Authenticated | Mark notification as read |
 | `POST` | `/notifications/read-all/` | Authenticated | Mark all notifications as read |
-
-## Administration (`/api/v1/administration/`) — `ADMIN` role only
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/administration/stats/` | Platform operational metrics |
-| `GET/PATCH` | `/administration/users/` | List users, update role or active state |
-| `GET` | `/administration/lecturer-verifications/` | List verification queue |
-| `POST` | `/administration/lecturer-verifications/<id>/review/` | Approve or reject lecturer verification |
-| `POST/PATCH/DELETE` | `/administration/schools/`, `departments/`, `courses/` | Manage academic catalog |
-| `GET` | `/administration/audit-logs/` | Inspect security and administrative audit logs |
+| `GET/POST` | `/administration/lecturer-verifications/me/` | Verified (`@ttu.ac.ke`) | View or submit lecturer verification request |
+| `GET` | `/administration/stats/` | Admin | Platform operational metrics |
+| `GET/PATCH` | `/administration/users/` | Admin | List users, update role or active state |
+| `GET` | `/administration/lecturer-verifications/` | Admin | List verification queue |
+| `POST` | `/administration/lecturer-verifications/<id>/review/` | Admin | Approve or reject lecturer verification |
+| `POST/PATCH/DELETE` | `/administration/schools/`, `departments/`, `courses/` | Admin | Manage academic catalog |
+| `GET` | `/administration/audit-logs/` | Admin | Inspect security and administrative audit logs |
