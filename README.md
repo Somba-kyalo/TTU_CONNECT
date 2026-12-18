@@ -16,7 +16,7 @@ TTU CONNECT is a centralized academic social network designed for Taita Taveta U
 
 ## Current Stage
 
-**Stage 1: Foundation, Authentication & Platform Identity** (in progress)
+**All Stages Completed**
 
 1. Student (`@students.ttu.ac.ke`) & Lecturer (`@ttu.ac.ke`) registration with email verification
 2. Secure JWT login, silent cookie refresh, logout, and password reset
@@ -25,6 +25,10 @@ TTU CONNECT is a centralized academic social network designed for Taita Taveta U
 5. Admin-controlled Lecturer verification workflow
 6. School / Department / Course academic catalog management
 7. Audit logging & basic notification infrastructure
+8. Stage 2 academic social network and Q&A community
+9. Stage 3 resources, peer groups, messaging, study partners, and project showcase
+10. Stage 4 announcements, office hours, academic planning, and study assistance
+11. Stage 5 security hardening, PWA support, backups, and containerized deployment
 
 ---
 

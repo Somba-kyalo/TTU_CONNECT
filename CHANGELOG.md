@@ -2,6 +2,13 @@
 
 All notable changes to **TTU CONNECT** will be documented in this file.
 
+## [1.0.0] — Stages 3–5: Complete TTU CONNECT Platform
+### Added
+- Stage 3 academic resources, peer groups, private messaging, study partner discovery, and project showcases.
+- Stage 4 lecturer announcements, office hours, personal academic calendar/planner, and study/debugging assistant.
+- Stage 5 private peer-group access enforcement, scoped content throttling, PWA manifest/service worker, mobile-ready API health metadata, database backup command, Dockerfiles, and Docker Compose deployment.
+- Updated test configuration and complete backend regression coverage.
+
 ## [0.2.0] — Stage 2: Academic Social Network & Q&A Community
 ### Added
 - **Isolated Test Configuration:** Added `backend/config/settings/test.py` and updated `backend/pytest.ini` so automated test runs stay isolated from remote Neon PostgreSQL.
