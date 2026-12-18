@@ -28,6 +28,16 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "insecure-dev-only-change-before-pro
 DEBUG = env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
+for vercel_host in (
+    os.getenv("VERCEL_URL"),
+    os.getenv("VERCEL_PROJECT_PRODUCTION_URL"),
+):
+    if vercel_host:
+        host = vercel_host.strip().split("://")[-1].split("/")[0]
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
