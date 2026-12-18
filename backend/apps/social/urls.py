@@ -1,14 +1,21 @@
 from django.urls import path
 
 from apps.social.views import (
+    AcademicResourceDetailView,
+    AcademicResourceListCreateView,
     BookmarkListView,
     FollowToggleView,
+    PeerGroupJoinView,
+    PeerGroupListCreateView,
     PostBookmarkToggleView,
     PostDetailView,
     PostFeedListCreateView,
     PostLikeToggleView,
     PostRepliesListView,
     PostRepostToggleView,
+    PrivateConversationView,
+    ProjectShowcaseDetailView,
+    ProjectShowcaseListCreateView,
     SuggestedUsersView,
     TrendingTopicsView,
 )
@@ -24,4 +31,11 @@ urlpatterns = [
     path("users/<str:username>/follow/", FollowToggleView.as_view(), name="social-follow-toggle"),
     path("trending/", TrendingTopicsView.as_view(), name="social-trending"),
     path("suggestions/", SuggestedUsersView.as_view(), name="social-suggestions"),
+    path("groups/", PeerGroupListCreateView.as_view(), name="stage3-peer-groups"),
+    path("groups/<uuid:pk>/join/", PeerGroupJoinView.as_view(), name="stage3-peer-group-join"),
+    path("resources/", AcademicResourceListCreateView.as_view(), name="stage3-resource-list"),
+    path("resources/<uuid:pk>/", AcademicResourceDetailView.as_view(), name="stage3-resource-detail"),
+    path("messages/", PrivateConversationView.as_view(), name="stage3-messages"),
+    path("projects/", ProjectShowcaseListCreateView.as_view(), name="stage3-project-list"),
+    path("projects/<uuid:pk>/", ProjectShowcaseDetailView.as_view(), name="stage3-project-detail"),
 ]

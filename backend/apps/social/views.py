@@ -3,17 +3,35 @@
 from django.db.models import Count, Exists, ExpressionWrapper, F, IntegerField, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, parsers, status
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User, UserRole
 from apps.accounts.permissions import IsVerifiedUser
+from apps.accounts.throttles import ContentCreateThrottle
 from apps.administration.services import record_audit_log
-from apps.social.models import Bookmark, Follow, Hashtag, Post, PostLike
+from apps.social.models import (
+    AcademicResource,
+    Bookmark,
+    Follow,
+    Hashtag,
+    PeerGroup,
+    PeerGroupMembership,
+    Post,
+    PostLike,
+    PrivateMessage,
+    ProjectShowcase,
+)
 from apps.social.serializers import (
+    AcademicResourceSerializer,
     HashtagSerializer,
+    PeerGroupCreateSerializer,
+    PeerGroupSerializer,
     PostCreateSerializer,
     PostSerializer,
+    PrivateMessageSerializer,
+    ProjectShowcaseSerializer,
     SuggestedUserSerializer,
 )
 from apps.social.services import (
@@ -49,6 +67,7 @@ def annotate_post_queryset(qs, user: User):
 
 class PostFeedListCreateView(generics.ListCreateAPIView):
     permission_classes = (IsVerifiedUser,)
+    throttle_classes = (ContentCreateThrottle,)
     parser_classes = (parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser)
 
     def get_serializer_class(self):
@@ -236,3 +255,167 @@ class SuggestedUsersView(generics.ListAPIView):
                 Q(username__icontains=query) | Q(profile__full_name__icontains=query)
             )
         return qs[:12]
+
+
+class PeerGroupListCreateView(generics.ListCreateAPIView):
+    permission_classes = (IsVerifiedUser,)
+
+    def get_queryset(self):
+        query = self.request.query_params.get("q", "").strip()
+        qs = PeerGroup.objects.filter(
+            Q(is_private=False)
+            | Q(owner=self.request.user)
+            | Q(memberships__user=self.request.user)
+        ).select_related("owner__profile", "course").prefetch_related("memberships").distinct()
+        if query:
+            qs = qs.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        return qs
+
+    def get_serializer_class(self):
+        return PeerGroupCreateSerializer if self.request.method == "POST" else PeerGroupSerializer
+
+    def perform_create(self, serializer):
+        group = serializer.save(owner=self.request.user)
+        PeerGroupMembership.objects.create(group=group, user=self.request.user)
+        self.created_group = group
+
+    def create(self, request, *args, **kwargs):
+        response = super().create(request, *args, **kwargs)
+        if hasattr(self, "created_group"):
+            return Response(
+                PeerGroupSerializer(self.created_group, context={"request": request}).data,
+                status=status.HTTP_201_CREATED,
+            )
+        return response
+
+
+class PeerGroupJoinView(APIView):
+    permission_classes = (IsVerifiedUser,)
+
+    def post(self, request, pk):
+        group = get_object_or_404(PeerGroup, id=pk)
+        membership = PeerGroupMembership.objects.filter(group=group, user=request.user).first()
+        if membership:
+            membership.delete()
+            joined = False
+        else:
+            if group.is_private and group.owner_id != request.user.id:
+                raise PermissionDenied("This private peer group requires an invitation.")
+            PeerGroupMembership.objects.create(group=group, user=request.user)
+            joined = True
+        return Response({"is_member": joined, "members_count": group.memberships.count()})
+
+
+class AcademicResourceListCreateView(generics.ListCreateAPIView):
+    permission_classes = (IsVerifiedUser,)
+    parser_classes = (parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser)
+    serializer_class = AcademicResourceSerializer
+
+    def get_queryset(self):
+        qs = AcademicResource.objects.select_related("owner__profile", "course")
+        query = self.request.query_params.get("q", "").strip()
+        resource_type = self.request.query_params.get("type", "").strip()
+        if query:
+            qs = qs.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(course__name__icontains=query)
+                | Q(course__code__icontains=query)
+            )
+        if resource_type:
+            qs = qs.filter(resource_type=resource_type)
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class AcademicResourceDetailView(generics.RetrieveDestroyAPIView):
+    permission_classes = (IsVerifiedUser,)
+    serializer_class = AcademicResourceSerializer
+    queryset = AcademicResource.objects.select_related("owner__profile", "course")
+
+    def retrieve(self, request, *args, **kwargs):
+        resource = self.get_object()
+        AcademicResource.objects.filter(id=resource.id).update(downloads_count=F("downloads_count") + 1)
+        resource.downloads_count += 1
+        return Response(self.get_serializer(resource).data)
+
+    def destroy(self, request, *args, **kwargs):
+        resource = self.get_object()
+        is_mod = request.user.role in {UserRole.MODERATOR, UserRole.ADMIN}
+        if resource.owner_id != request.user.id and not is_mod:
+            return Response({"detail": "You do not have permission to delete this resource."}, status=status.HTTP_403_FORBIDDEN)
+        return super().destroy(request, *args, **kwargs)
+
+
+class PrivateConversationView(generics.ListCreateAPIView):
+    permission_classes = (IsVerifiedUser,)
+    throttle_classes = (ContentCreateThrottle,)
+    serializer_class = PrivateMessageSerializer
+
+    def get_queryset(self):
+        username = self.request.query_params.get("with", "").strip().lower()
+        target = get_object_or_404(
+            User,
+            username=username,
+            is_active=True,
+            is_email_verified=True,
+        )
+        messages = PrivateMessage.objects.filter(
+            Q(sender=self.request.user, recipient=target)
+            | Q(sender=target, recipient=self.request.user)
+        ).select_related("sender__profile", "recipient__profile")
+        messages.filter(recipient=self.request.user, is_read=False).update(is_read=True)
+        return messages
+
+    def perform_create(self, serializer):
+        recipient_username = self.request.data.get("recipient_username", "").strip().lower()
+        recipient = get_object_or_404(
+            User,
+            username=recipient_username,
+            is_active=True,
+            is_email_verified=True,
+        )
+        if recipient.id == self.request.user.id:
+            raise ValidationError("You cannot send a message to yourself.")
+        serializer.save(sender=self.request.user, recipient=recipient)
+
+
+class ProjectShowcaseListCreateView(generics.ListCreateAPIView):
+    permission_classes = (IsVerifiedUser,)
+    parser_classes = (parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser)
+    serializer_class = ProjectShowcaseSerializer
+
+    def get_queryset(self):
+        qs = ProjectShowcase.objects.select_related("owner__profile")
+        query = self.request.query_params.get("q", "").strip()
+        if query:
+            qs = qs.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(technologies__icontains=query)
+            )
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class ProjectShowcaseDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = (IsVerifiedUser,)
+    parser_classes = (parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser)
+    serializer_class = ProjectShowcaseSerializer
+    queryset = ProjectShowcase.objects.select_related("owner__profile")
+
+    def perform_update(self, serializer):
+        project = self.get_object()
+        if project.owner_id != self.request.user.id:
+            raise PermissionDenied("You do not own this project.")
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        is_mod = self.request.user.role in {UserRole.MODERATOR, UserRole.ADMIN}
+        if instance.owner_id != self.request.user.id and not is_mod:
+            raise PermissionDenied("You do not have permission to delete this project.")
+        instance.delete()

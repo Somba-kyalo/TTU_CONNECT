@@ -17,6 +17,17 @@ def post_attachment_upload_path(instance: "PostAttachment", filename: str) -> st
     return f"posts/{instance.post_id}/{uuid.uuid4().hex}{ext}"
 
 
+def resource_upload_path(instance: "AcademicResource", filename: str) -> str:
+    return f"resources/{instance.owner_id}/{uuid.uuid4().hex}/{filename}"
+
+
+def project_attachment_upload_path(instance: "ProjectShowcase", filename: str) -> str:
+    ext = Path(filename).suffix.lower() or ".jpg"
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        ext = ".jpg"
+    return f"projects/{instance.owner_id}/{uuid.uuid4().hex}{ext}"
+
+
 class Follow(models.Model):
     """Directed follow relationship between verified TTU CONNECT users."""
 
@@ -194,3 +205,130 @@ class Bookmark(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "post"], name="uniq_post_bookmark"),
         ]
+
+
+class PeerGroup(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=120)
+    description = models.TextField(max_length=1000)
+    course = models.ForeignKey(
+        "academics.Course",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="peer_groups",
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="owned_peer_groups",
+    )
+    is_private = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PeerGroupMembership(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    group = models.ForeignKey(PeerGroup, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="peer_group_memberships",
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "user"], name="uniq_peer_group_member"),
+        ]
+
+
+class AcademicResource(models.Model):
+    class ResourceType(models.TextChoices):
+        NOTES = "NOTES", "Lecture Notes"
+        PAST_PAPER = "PAST_PAPER", "Past Paper"
+        ASSIGNMENT = "ASSIGNMENT", "Assignment"
+        VIDEO = "VIDEO", "Video"
+        LINK = "LINK", "Link"
+        OTHER = "OTHER", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="academic_resources",
+    )
+    course = models.ForeignKey(
+        "academics.Course",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="academic_resources",
+    )
+    title = models.CharField(max_length=180)
+    description = models.TextField(max_length=2000, blank=True)
+    resource_type = models.CharField(
+        max_length=20,
+        choices=ResourceType.choices,
+        default=ResourceType.NOTES,
+    )
+    file = models.FileField(upload_to=resource_upload_path, blank=True)
+    link_url = models.URLField(blank=True)
+    downloads_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class PrivateMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sent_messages",
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="received_messages",
+    )
+    body = models.TextField(max_length=5000)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["sender", "recipient", "-created_at"]),
+            models.Index(fields=["recipient", "is_read", "-created_at"]),
+        ]
+
+
+class ProjectShowcase(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="projects",
+    )
+    title = models.CharField(max_length=180)
+    description = models.TextField(max_length=3000)
+    technologies = models.CharField(max_length=300, blank=True)
+    project_url = models.URLField(blank=True)
+    repository_url = models.URLField(blank=True)
+    image = models.ImageField(upload_to=project_attachment_upload_path, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]

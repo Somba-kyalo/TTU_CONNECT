@@ -9,7 +9,17 @@ from apps.accounts.models import User, UserRole
 from apps.accounts.validators import validate_uploaded_image
 from apps.administration.services import create_notification
 from apps.notifications.models import NotificationType
-from apps.social.models import Hashtag, Post, PostAttachment, PostType
+from apps.social.models import (
+    AcademicResource,
+    Hashtag,
+    PeerGroup,
+    PeerGroupMembership,
+    Post,
+    PostAttachment,
+    PostType,
+    PrivateMessage,
+    ProjectShowcase,
+)
 from apps.social.services import sync_post_hashtags_and_mentions
 
 
@@ -247,3 +257,101 @@ class SuggestedUserSerializer(AuthorBriefSerializer):
             "is_following",
             "followers_count",
         )
+
+
+class PeerGroupSerializer(serializers.ModelSerializer):
+    owner = AuthorBriefSerializer(read_only=True)
+    course_name = serializers.CharField(source="course.name", read_only=True, default=None)
+    members_count = serializers.SerializerMethodField()
+    is_member = serializers.SerializerMethodField()
+    is_owner = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PeerGroup
+        fields = (
+            "id", "name", "description", "course", "course_name", "owner",
+            "is_private", "members_count", "is_member", "is_owner", "created_at",
+        )
+        read_only_fields = ("owner", "created_at")
+
+    def get_members_count(self, obj):
+        return obj.memberships.count()
+
+    def get_is_member(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.memberships.filter(user=request.user).exists())
+
+    def get_is_owner(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.owner_id == request.user.id)
+
+
+class PeerGroupCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PeerGroup
+        fields = ("name", "description", "course", "is_private")
+
+
+class AcademicResourceSerializer(serializers.ModelSerializer):
+    owner = AuthorBriefSerializer(read_only=True)
+    course_name = serializers.CharField(source="course.name", read_only=True, default=None)
+    file_url = serializers.SerializerMethodField()
+    is_owner = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AcademicResource
+        fields = (
+            "id", "owner", "course", "course_name", "title", "description",
+            "resource_type", "file", "file_url", "link_url", "downloads_count",
+            "is_owner", "created_at",
+        )
+        read_only_fields = ("owner", "downloads_count", "created_at")
+
+    def get_file_url(self, obj):
+        if not obj.file:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.file.url) if request else obj.file.url
+
+    def get_is_owner(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.owner_id == request.user.id)
+
+    def validate(self, attrs):
+        if not attrs.get("file") and not (attrs.get("link_url") or "").strip():
+            raise serializers.ValidationError("Provide a file or a resource link.")
+        return attrs
+
+
+class PrivateMessageSerializer(serializers.ModelSerializer):
+    sender = AuthorBriefSerializer(read_only=True)
+    recipient = AuthorBriefSerializer(read_only=True)
+
+    class Meta:
+        model = PrivateMessage
+        fields = ("id", "sender", "recipient", "body", "is_read", "created_at")
+        read_only_fields = ("sender", "recipient", "is_read", "created_at")
+
+
+class ProjectShowcaseSerializer(serializers.ModelSerializer):
+    owner = AuthorBriefSerializer(read_only=True)
+    image_url = serializers.SerializerMethodField()
+    is_owner = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProjectShowcase
+        fields = (
+            "id", "owner", "title", "description", "technologies", "project_url",
+            "repository_url", "image", "image_url", "is_owner", "created_at", "updated_at",
+        )
+        read_only_fields = ("owner", "created_at", "updated_at")
+
+    def get_image_url(self, obj):
+        if not obj.image:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+
+    def get_is_owner(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.owner_id == request.user.id)
