@@ -11,3 +11,10 @@
 6. **Upload Validation:** Avatar uploads verify image integrity with Pillow (`Image.verify()`), enforce an allowlist of extensions/MIME types (`JPEG`, `PNG`, `WEBP`), and cap size (`MAX_AVATAR_SIZE_MB`).
 7. **Audit Logging:** Security-critical actions (registration, verification, failed logins, role updates, lecturer approvals/rejections, catalog changes) write immutable `AuditLog` entries.
 8. **Configuration Separation:** Secrets live strictly in `.env` (gitignored). Production settings enforce `SECURE_SSL_REDIRECT`, HSTS, secure cookies, and strict `ALLOWED_HOSTS`.
+
+## Stage 5 Controls
+1. Private peer groups are hidden from public listings and direct join requests require an owner invitation workflow.
+2. Authentication and content creation endpoints use scoped DRF rate limits.
+3. Production deployments enforce HTTPS, HSTS, secure cookies, strict framing, MIME sniffing protection, and trusted CSRF origins.
+4. PWA assets provide installability and offline-shell fallback.
+5. Database backups and containerized deployment are available for operations.

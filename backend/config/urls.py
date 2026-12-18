@@ -9,7 +9,14 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
 def health_check(_request):
-    return JsonResponse({"status": "ok", "service": "ttu-connect-api"})
+    return JsonResponse(
+        {
+            "status": "ok",
+            "service": "ttu-connect-api",
+            "api_version": "1.0.0",
+            "mobile_ready": True,
+        }
+    )
 
 
 urlpatterns = [

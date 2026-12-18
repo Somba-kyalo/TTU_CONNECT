@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import UserRole
 from apps.accounts.permissions import IsVerifiedUser
+from apps.accounts.throttles import ContentCreateThrottle
 from apps.administration.services import create_notification, record_audit_log
 from apps.discussions.models import Answer, AnswerComment, AnswerUpvote, Question
 from apps.discussions.serializers import (
@@ -41,6 +42,7 @@ def hydrate_answer_qs(user):
 
 class QuestionListCreateView(generics.ListCreateAPIView):
     permission_classes = (IsVerifiedUser,)
+    throttle_classes = (ContentCreateThrottle,)
     parser_classes = (parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser)
 
     def get_serializer_class(self):
@@ -117,6 +119,7 @@ class QuestionDetailView(APIView):
 
 class QuestionAnswersView(generics.ListCreateAPIView):
     permission_classes = (IsVerifiedUser,)
+    throttle_classes = (ContentCreateThrottle,)
 
     def _get_question(self):
         return get_object_or_404(Question, id=self.kwargs["pk"], is_deleted=False)

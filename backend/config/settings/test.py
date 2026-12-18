@@ -16,4 +16,5 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "anon": "1000/min",
     "user": "10000/hour",
     "auth_burst": "1000/min",
+    "content_create": "10000/hour",
 }
