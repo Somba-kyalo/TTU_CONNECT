@@ -4,6 +4,8 @@ import {
   Bell,
   Bookmark,
   Compass,
+  FolderKanban,
+  GraduationCap,
   Hash,
   HelpCircle,
   Home,
@@ -94,6 +96,8 @@ export function AppShell({
     { to: "/feed", label: "Home", icon: Home, visible: true },
     { to: "/explore", label: "Explore", icon: Compass, visible: true },
     { to: "/qa", label: "Q&A Forum", icon: HelpCircle, visible: true },
+    { to: "/stage3", label: "Stage 3", icon: FolderKanban, visible: true },
+    { to: "/stage4", label: "Stage 4", icon: GraduationCap, visible: true },
     {
       to: "/notifications",
       label: "Notifications",

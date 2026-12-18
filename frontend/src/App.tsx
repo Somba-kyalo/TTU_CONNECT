@@ -19,6 +19,8 @@ import { QuestionDetailPage } from "./pages/QuestionDetailPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { VerifyEmailPage } from "./pages/VerifyEmailPage";
+import { Stage3Page } from "./pages/Stage3Page";
+import { Stage4Page } from "./pages/Stage4Page";
 
 export function App() {
   return (
@@ -53,6 +55,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ExplorePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/stage3"
+            element={
+              <ProtectedRoute>
+                <Stage3Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/stage4"
+            element={
+              <ProtectedRoute>
+                <Stage4Page />
               </ProtectedRoute>
             }
           />

@@ -358,3 +358,113 @@ export interface AnswerItem {
   comments: AnswerCommentItem[];
   created_at: string;
 }
+
+export interface PeerGroupItem {
+  id: string;
+  name: string;
+  description: string;
+  course: string | null;
+  course_name: string | null;
+  owner: AuthorBrief;
+  is_private: boolean;
+  members_count: number;
+  is_member: boolean;
+  is_owner: boolean;
+  created_at: string;
+}
+
+export interface AcademicResourceItem {
+  id: string;
+  owner: AuthorBrief;
+  course: string | null;
+  course_name: string | null;
+  title: string;
+  description: string;
+  resource_type: "NOTES" | "PAST_PAPER" | "ASSIGNMENT" | "VIDEO" | "LINK" | "OTHER";
+  file: string | null;
+  file_url: string | null;
+  link_url: string;
+  downloads_count: number;
+  is_owner: boolean;
+  created_at: string;
+}
+
+export interface PrivateMessageItem {
+  id: string;
+  sender: AuthorBrief;
+  recipient: AuthorBrief;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface ProjectShowcaseItem {
+  id: string;
+  owner: AuthorBrief;
+  title: string;
+  description: string;
+  technologies: string;
+  project_url: string;
+  repository_url: string;
+  image: string | null;
+  image_url: string | null;
+  is_owner: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AcademicAnnouncementItem {
+  id: string;
+  lecturer: string;
+  lecturer_username: string;
+  department: string | null;
+  department_name: string | null;
+  course: string | null;
+  course_name: string | null;
+  title: string;
+  body: string;
+  priority: "NORMAL" | "IMPORTANT" | "URGENT";
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OfficeHourItem {
+  id: string;
+  lecturer: string;
+  lecturer_username: string;
+  department: string | null;
+  department_name: string | null;
+  course: string | null;
+  course_name: string | null;
+  weekday: number;
+  start_time: string;
+  end_time: string;
+  location: string;
+  notes: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AcademicCalendarEventItem {
+  id: string;
+  title: string;
+  event_type: "CLASS" | "LAB" | "ASSIGNMENT" | "EXAM" | "STUDY" | "MEETING" | "OTHER";
+  course: string | null;
+  course_name: string | null;
+  starts_at: string;
+  ends_at: string;
+  location: string;
+  notes: string;
+  is_completed: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudyAssistantItem {
+  id: string;
+  prompt: string;
+  response: string;
+  response_type: "STUDY" | "DEBUG" | "GENERAL";
+  created_at: string;
+}
