@@ -1,0 +1,17 @@
+{
+  "name": "TTU CONNECT",
+  "short_name": "TTU CONNECT",
+  "description": "Taita Taveta University academic collaboration platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F9F7",
+  "theme_color": "#00AB32",
+  "icons": [
+    {
+      "src": "/ttu-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
