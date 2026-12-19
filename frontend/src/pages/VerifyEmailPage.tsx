@@ -21,6 +21,7 @@ export function VerifyEmailPage() {
       const res = await apiFetch<{ detail: string }>("/auth/verify-email/", {
         method: "POST",
         skipAuthRefresh: true,
+        skipAuthorization: true,
         body: JSON.stringify({ token: rawToken }),
       });
       setStatus("verified");
@@ -46,11 +47,15 @@ export function VerifyEmailPage() {
     e.preventDefault();
     setResendMessage(null);
     try {
-      const res = await apiFetch<{ detail: string }>("/auth/resend-verification/", {
-        method: "POST",
-        skipAuthRefresh: true,
-        body: JSON.stringify({ email: resendEmail }),
-      });
+      const res = await apiFetch<{ detail: string }>(
+        "/auth/resend-verification/",
+        {
+          method: "POST",
+          skipAuthRefresh: true,
+          skipAuthorization: true,
+          body: JSON.stringify({ email: resendEmail }),
+        },
+      );
       setResendMessage(res.detail);
     } catch (err) {
       setResendMessage(extractErrorMessage(err, "Unable to resend verification email."));
